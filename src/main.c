@@ -1,18 +1,43 @@
 #include "esp_log.h"
-#include "driver/uart.h"
 #include "esp_err.h"
-#include "freertos/FreeRTOS.h"
+#include "headers/general.h"
 #include "freertos/task.h"
-#include <stdint.h>
-#include <stddef.h>
+#include "nvs_flash.h"
+#include "esp_wifi.h"
+#include "esp_event.h"
+#include "headers/command.h"
 
-#define CAR_UART UART_NUM_2
-#define CAR_UART_TX GPIO_NUM_17
-#define CAR_UART_RX GPIO_NUM_16
+void uart_task(void *);
+static void uart_init(void);
+static void espnow_init(void);
+int write_uart(uint8_t, uint8_t *, uint8_t);
+void on_receive(const esp_now_recv_info_t *, const uint8_t *, int);
 
 void app_main(void)
 {
     ESP_LOGI("MAIN", "ESP32 initialized");
+
+    command_queue = xQueueCreate(
+        1,
+        sizeof(motor_command_t));
+    configASSERT(command_queue != NULL);
+
+    uart_init();
+
+    BaseType_t result = xTaskCreate(
+        uart_task,
+        "uart_task",
+        4096,
+        NULL,
+        5,
+        NULL);
+
+    configASSERT(result == pdPASS);
+
+    espnow_init();
+
+    ESP_ERROR_CHECK(
+        esp_now_register_recv_cb(on_receive));
 }
 
 static void uart_init(void)
@@ -26,28 +51,39 @@ static void uart_init(void)
         .source_clk = UART_SCLK_DEFAULT};
 
     ESP_ERROR_CHECK(
-        uart_driver_install(CAR_UART, 1024, 0, 0, NULL, 0));
+        uart_driver_install(RP2040_UART, 1024, 0, 0, NULL, 0));
 
     ESP_ERROR_CHECK(
-        uart_param_config(CAR_UART, &config));
+        uart_param_config(RP2040_UART, &config));
 
     ESP_ERROR_CHECK(
         uart_set_pin(
-            CAR_UART,
-            CAR_UART_TX,
-            CAR_UART_RX,
+            RP2040_UART,
+            RP2040_UART_TX,
+            RP2040_UART_RX,
             UART_PIN_NO_CHANGE,
             UART_PIN_NO_CHANGE));
 }
 
-static void run()
+static void espnow_init(void)
 {
-    while (1)
-    {
-        if (condition)
-        {
-            /* code */
-        }
-        
-    }
+    ESP_ERROR_CHECK(nvs_flash_init());
+
+    ESP_ERROR_CHECK(esp_netif_init());
+
+    ESP_ERROR_CHECK(esp_event_loop_create_default());
+
+    wifi_init_config_t wifi_config =
+        WIFI_INIT_CONFIG_DEFAULT();
+
+    ESP_ERROR_CHECK(esp_wifi_init(&wifi_config));
+
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+
+    ESP_ERROR_CHECK(esp_wifi_start());
+
+    ESP_ERROR_CHECK(
+        esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE));
+
+    ESP_ERROR_CHECK(esp_now_init());
 }
