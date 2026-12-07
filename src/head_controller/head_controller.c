@@ -18,7 +18,9 @@ void on_receive(
         //TODO info handling
     motor_command_t cmd = {
         .left = data[0],
-        .right = data[1]};
+        .right = data[1],
+        .button = data[2]
+    };
 
     xQueueOverwrite(command_queue, &cmd);
 }
@@ -34,7 +36,7 @@ void uart_task(void *arg)
                 &cmd,
                 portMAX_DELAY) == pdTRUE)
         {
-            uint8_t data[] = {cmd.left, cmd.right};
+            uint8_t data[] = {cmd.left, cmd.right, cmd.button};
             write_uart(RP2040_UART, data, sizeof(data));
         }
     }
