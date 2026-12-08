@@ -1,37 +1,10 @@
+# ESP-32 Car Wired Controller
 
-This directory is intended for project header files.
+An educational project based on ESP-32 (DEVKITV1) microcontroller and platform.io. 
 
-A header file is a file containing C declarations and macro definitions
-to be shared between several project source files. You request the use of a
-header file in your project source file (C, C++, etc) located in `src` folder
-by including it, with the C preprocessing directive `#include'.
+This project is the part of a series of educational projects focused on building a small robotic car and it's remote control system.
+It's main purpose is recive the data from another [ESP-32 microcontroller](https://github.com/MarkAb167/car_remote_controller/tree/main), that handles signals from two-axis joystick and send it, over ESP NOW wireless connection.  
 
-```src/main.c
+The main aim is to recieve the data and capsulate it into custom protocol to send it through UART to our [RP2040-ZERO](https://github.com/MarkAb167/rp2040-car-controller/tree/main).(at this page see the protocol structure). 
 
-#include "header.h"
-
-int main (void)
-{
- ...
-}
-```
-
-Including a header file produces the same results as copying the header file
-into each source file that needs it. Such copying would be time-consuming
-and error-prone. With a header file, the related declarations appear
-in only one place. If they need to be changed, they can be changed in one
-place, and programs that include the header file will automatically use the
-new version when next recompiled. The header file eliminates the labor of
-finding and changing all the copies as well as the risk that a failure to
-find one copy will result in inconsistencies within a program.
-
-In C, the convention is to give header files names that end with `.h'.
-
-Read more about using header files in official GCC documentation:
-
-* Include Syntax
-* Include Operation
-* Once-Only Headers
-* Computed Includes
-
-https://gcc.gnu.org/onlinedocs/cpp/Header-Files.html
+Some nice features of ESP-32 system architechture are used here. Incoming data lies in the Queue and waits until the task handler takes it and proccess the task(write to uart).This way makes the ESP NOW reciever available most of the time.
