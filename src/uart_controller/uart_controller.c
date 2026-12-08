@@ -1,7 +1,4 @@
-#include "driver/uart.h"
-#include <stdint.h>
-
-#define HEADER 0xAA
+#include "headers/general.h"
 
 uint8_t crc_8(const uint8_t *frames, size_t size);
 int write_uart(uint8_t uart, uint8_t *data, uint8_t size)

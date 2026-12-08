@@ -1,9 +1,5 @@
 #ifndef DEFINED
 #define DEFINED
-#ifndef STDINT
-#define STDINT
-#include <stdint.h>
-#endif
 typedef struct
 {
     uint8_t left;
